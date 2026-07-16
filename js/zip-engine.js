@@ -35,6 +35,10 @@ IMZ.ZipEngine = (function () {
       if (btnShare) {
         shareAll();
       }
+      var btnShareLink = e.target.closest('#btn-share-link');
+      if (btnShareLink) {
+        shareLink();
+      }
     });
   }
 
@@ -271,6 +275,61 @@ IMZ.ZipEngine = (function () {
     }
   }
 
+  // ---- Server Share (Share link) ----
+  async function shareLink() {
+    if (_bundles.length === 0) {
+      UI.showToast('没有可分享的文件', 'warning');
+      return;
+    }
+
+    var el = document.getElementById('btn-share-link');
+    var resultEl = document.getElementById('share-link-result');
+
+    // Collect all original image files
+    var files = Store.getFiles();
+    if (files.length === 0) {
+      UI.showToast('文件列表为空', 'warning');
+      return;
+    }
+
+    el.textContent = '⏳ 上传中...';
+    el.disabled = true;
+
+    try {
+      var formData = new FormData();
+      for (var i = 0; i < files.length; i++) {
+        formData.append('images', files[i].file);
+      }
+
+      var resp = await fetch('/api/share', { method: 'POST', body: formData });
+      if (!resp.ok) {
+        var err = await resp.json().catch(function() { return { error: 'Upload failed' }; });
+        throw new Error(err.error || 'Upload failed');
+      }
+
+      var data = await resp.json();
+      var shareUrl = location.origin + data.url;
+
+      resultEl.style.display = 'block';
+      resultEl.innerHTML =
+        '<div style="background:#1e293b;padding:12px;border-radius:8px;border:1px solid #334155">' +
+        '<p style="color:#22c55e;margin:0 0 8px">✅ 分享链接已生成</p>' +
+        '<div style="display:flex;gap:8px">' +
+        '<input readonly value="' + shareUrl + '" style="flex:1;padding:8px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:4px;font-size:13px" onclick="this.select()" />' +
+        '<button onclick="navigator.clipboard.writeText(\'' + shareUrl + '\');this.textContent=\'已复制!\'" style="padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:4px;cursor:pointer">复制</button>' +
+        '</div>' +
+        '<p style="color:#94a3b8;font-size:12px;margin:8px 0 0">' + U.formatBytes(data.fileSize) + ' · ' + data.imageCount + ' 张图片</p>' +
+        '</div>';
+
+      UI.showToast('分享链接已生成，点击可复制', 'success');
+    } catch (err) {
+      UI.showToast('上传失败: ' + err.message, 'error');
+    } finally {
+      el.textContent = '🔗 生成分享链接';
+      el.disabled = false;
+    }
+  }
+
   // ---- Export ----
   return {
     init: init,
@@ -279,6 +338,7 @@ IMZ.ZipEngine = (function () {
     computeBundles: computeBundles,
     downloadBundle: downloadBundle,
     downloadAll: downloadAll,
-    shareBundle: shareBundle
+    shareBundle: shareBundle,
+    shareLink: shareLink
   };
 })();

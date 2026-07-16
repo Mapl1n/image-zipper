@@ -269,6 +269,13 @@ body {
   padding: 8px 14px;
 }
 
+.btn-share-link {
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.85rem;
+  padding: 8px 14px;
+}
+
 .btn-remove {
   background: transparent;
   border: none;

@@ -175,6 +175,11 @@ IMZ.UIController = (function () {
         + '📤 分享到微信</button>';
     }
 
+    // Server share: generate shareable link
+    html += '<button id="btn-share-link" class="btn btn-share-link btn-large" style="margin-top:8px">'
+      + '🔗 生成分享链接</button>';
+    html += '<div id="share-link-result" style="margin-top:8px;display:none"></div>';
+
     // iOS guide
     if (U.isIOS()) {
       html += '<div class="ios-guide" style="margin-top:12px">'
