@@ -26,7 +26,7 @@ fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 const storage = multer.memoryStorage();
 const upload = multer({
   storage,
-  limits: { fileSize: 50 * 1024 * 1024, files: 100 }, // 50MB per file, 100 files max
+  limits: { fileSize: 50 * 1024 * 1024, files: 100, fieldSize: 200 * 1024 * 1024 }, // 200MB total
   fileFilter: (_req, file, cb) => {
     const allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif', 'image/heic', 'image/heif', 'image/bmp', 'image/tiff', 'image/svg+xml'];
     if (allowed.includes(file.mimetype)) {
@@ -41,8 +41,15 @@ const upload = multer({
 app.use(cors());
 app.use(express.json());
 
-// Serve static client files (index.html, js/, css/, etc.)
-app.use(express.static(path.join(__dirname, '..')));
+// Serve only the client-facing static files (not the server/ directory)
+app.use(express.static(path.join(__dirname, '..'), {
+  setHeaders: (res, filePath) => {
+    // Prevent access to server files
+    if (filePath.includes('server' + path.sep)) {
+      res.status(404).end();
+    }
+  }
+}));
 
 // ========== API Routes ==========
 
